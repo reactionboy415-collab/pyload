@@ -12,7 +12,7 @@ from ..helpers import parse_html_form, search_pattern
 class DdownloadCom(XFSAccount):
     __name__ = "DdownloadCom"
     __type__ = "account"
-    __version__ = "0.13"
+    __version__ = "0.14"
     __status__ = "testing"
 
     __description__ = """Ddownload.com account plugin"""
@@ -26,7 +26,7 @@ class DdownloadCom(XFSAccount):
     #: frame-ancestors on its HTML pages, but not on this static file. The userscript
     #: replaces the document content with the Turnstile widget, so any page on the
     #: ddownload.com origin works as a host.
-    CAPTCHA_FRAME_URL = "https://ddownload.com/robots.txt"
+    CAPTCHA_FRAME_URL = "https://ddownload.com/contact"
 
     #: new layout has no op=logout link, only href="/logout"
     LOGIN_SKIP_PATTERN = r'op=logout|href=["\']/logout'
@@ -38,7 +38,6 @@ class DdownloadCom(XFSAccount):
 
     def setup(self):
         super(DdownloadCom, self).setup()
-        self.req.http.c.setopt(pycurl.USERAGENT, "pyLoad/{}".format(self.pyload.version))
 
     def parse_traffic(self, size, unit=None):  #: returns bytes
         self.log_debug(f"Size: {size}", f"Unit: {unit or 'N/D'}")
@@ -62,7 +61,7 @@ class DdownloadCom(XFSAccount):
 
             self.data = self.load(self.LOGIN_URL, cookies=self.COOKIES)
 
-        action, inputs = parse_html_form('name="FL"', self.data)
+        action, inputs = parse_html_form('name="op" value="login"', self.data)
         if not inputs:
             inputs = {"op": "login", "redirect": self.PLUGIN_URL}
 
